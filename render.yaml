@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: mistridesk
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    healthCheckPath: /ready
+    preDeployCommand: .venv/bin/alembic upgrade head
+    envVars:
+      - fromGroup: mistridesk-production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mistridesk-db
+          property: connectionString
+      - key: PUBLIC_ORIGIN
+        fromService:
+          type: web
+          name: mistridesk
+          envVarKey: RENDER_EXTERNAL_URL
+  - type: worker
+    name: mistridesk-reminders
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    dockerCommand: .venv/bin/python -m app.workers.reminders
+    envVars:
+      - fromGroup: mistridesk-production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mistridesk-db
+          property: connectionString
+      - key: PUBLIC_ORIGIN
+        fromService:
+          type: web
+          name: mistridesk
+          envVarKey: RENDER_EXTERNAL_URL
+
+databases:
+  - name: mistridesk-db
+    region: singapore
+    plan: 0.1c-256mb
+    postgresMajorVersion: "17"
+    ipAllowList: []
+
+envVarGroups:
+  - name: mistridesk-production
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"

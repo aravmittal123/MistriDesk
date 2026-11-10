@@ -1,0 +1,65 @@
+
+[project]
+name = "mistridesk-backend"
+version = "0.1.0"
+description = "MistriDesk AI-powered repair workshop backend"
+requires-python = ">=3.11,<3.14"
+
+dependencies = [
+    # REST API framework
+    "fastapi>=0.115,<1.0",
+    # ASGI application server
+    "uvicorn[standard]>=0.30,<1.0",
+    # Request and response validation
+    "pydantic>=2.10,<3.0",
+    # Environment-based configuration
+    "pydantic-settings>=2.6,<3.0",
+    # SQL database access
+    "sqlalchemy[asyncio]>=2.0,<3.0",
+    # Local async SQLite driver
+    "aiosqlite>=0.20,<1.0",
+    # PostgreSQL async driver
+    "asyncpg>=0.30,<1.0",
+    # Database schema migrations
+    "alembic>=1.14,<2.0",
+    # External API communication
+    "httpx>=0.28,<1.0",
+    # Audio and form uploads
+    "python-multipart>=0.0.20,<1.0",
+    "argon2-cffi>=25.1,<26",
+    "mutagen>=1.47,<2",
+    "tzdata>=2025.2",
+]
+
+[dependency-groups]
+dev = [
+    "bandit>=1.8,<2",
+    "pip-audit>=2.9,<3",
+    "pytest>=8.3,<10.0",
+    "pytest-asyncio>=0.25,<2.0",
+    "pytest-cov>=6.0,<8.0",
+    "ruff>=0.9,<1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+
+[tool.ruff]
+extend-exclude = [".uv-cache"]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.extend-per-file-ignores]
+"tests/conftest.py" = ["E402"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.uv]
+package = false
